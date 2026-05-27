@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "DeepSeek Folders",
+  "version": "1.0",
+  "description": "Иерархические папки вместо Pinned в DeepSeek",
+  "permissions": ["storage"],
+  "host_permissions": ["*://chat.deepseek.com/*"],
+  "content_scripts": [
+    {
+      "matches": ["*://chat.deepseek.com/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_end"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "deepseek-folders@example.com"
+    }
+  }
+}

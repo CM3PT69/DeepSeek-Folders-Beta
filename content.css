@@ -1,0 +1,406 @@
+/* === DeepSeek Folders — полностью переписанный CSS с использованием переменных DeepSeek === */
+
+#dsf-folders-container {
+    background: transparent;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    --folder-indent: 20px;
+}
+
+/* ---------- Заголовки (Folders и Pinned) ---------- */
+.dsf-root-folder-header,
+.dsf-pinned-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--dsw-alias-label-tertiary, #adb2b8); /* цвет Pinned */
+    user-select: none;
+    border-radius: 6px;
+    transition: background 0.15s;
+    margin: 0 4px;
+    cursor: pointer;
+}
+
+/* Ховер: цвет как у наведения на чат */
+.dsf-root-folder-header:hover,
+.dsf-pinned-header:hover {
+    background: var(--dsw-specific-sidebar-nav-item-hover, #2c2c2e);
+}
+
+.dsf-header-title {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+}
+
+/* ---------- Иконки кнопок (+, ⋯, карандаш) ---------- */
+.dsf-btn-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%; /* Круглые, как в оригинале */
+    background: transparent;
+    border: none;
+    color: var(--dsw-alias-label-tertiary, #adb2b8);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, color 0.15s;
+    flex-shrink: 0;
+    font-size: 14px;
+}
+
+/* Ховер иконок: полупрозрачный белый круг */
+.dsf-btn-icon:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--dsw-alias-label-primary, #f8faff);
+}
+
+/* ---------- Шеврон ---------- */
+.dsf-root-chevron {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.dsf-root-folder-header:not(.dsf-collapsed) .dsf-root-chevron,
+.dsf-pinned-header:not(.dsf-collapsed) .dsf-root-chevron {
+    transform: rotate(180deg);
+}
+
+.dsf-root-folder-header.dsf-collapsed .dsf-root-chevron,
+.dsf-pinned-header.dsf-collapsed .dsf-root-chevron {
+    transform: rotate(0deg);
+}
+
+/* ---------- Папка ---------- */
+.dsf-folder {
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin-bottom: 1px;
+}
+
+/* Заголовок папки */
+.dsf-folder-title {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--dsf-folder-color, var(--dsw-alias-label-tertiary, #adb2b8));
+    transition: background 0.15s;
+    margin: 0 4px;
+    cursor: pointer;
+    overflow: visible;
+}
+
+/* Ховер папки — тот же цвет, что и у наведения на чат */
+.dsf-folder-title:hover {
+    background: var(--dsw-specific-sidebar-nav-item-hover, #2c2c2e);
+}
+
+/* Название папки */
+.dsf-folder-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.dsf-chevron-icon {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+}
+
+/* Сворачивание */
+.dsf-folder:not(.dsf-collapsed) > .dsf-folder-title .dsf-chevron-icon {
+    transform: rotate(180deg);
+}
+
+.dsf-folder.dsf-collapsed > .dsf-folder-title .dsf-chevron-icon {
+    transform: rotate(0deg);
+}
+
+.dsf-folder.dsf-collapsed > .dsf-folder-content {
+    display: none;
+}
+
+.dsf-folder-content {
+    margin-left: var(--folder-indent);
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    padding-left: 8px;
+}
+
+/* ---------- Блок кнопок действий (карандаш, +, ⋯) с градиентом ---------- */
+.dsf-folder-actions {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 4px 0 30px;   /* 30px – пространство для плавного перехода (~2 символа) */
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    z-index: 3;
+    /* Градиент: прозрачный → цвет ховера папки */
+    background: linear-gradient(
+        to right,
+        transparent 0px,
+        transparent 8px,
+        var(--dsw-specific-sidebar-nav-item-hover, #2c2c2e) 30px,
+        var(--dsw-specific-sidebar-nav-item-hover, #2c2c2e) 100%
+    );
+    border-radius: 0 6px 6px 0;
+}
+
+.dsf-folder-title:hover .dsf-folder-actions {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.dsf-folder-actions .dsf-btn-icon {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    opacity: 1;
+}
+
+/* ---------- Элемент чата ---------- */
+.dsf-chat-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--dsw-alias-label-primary, #f8faff);
+    transition: background 0.15s;
+    text-decoration: none;
+    margin: 0 4px;
+    cursor: pointer;
+    position: relative;
+}
+
+/* Ховер чата */
+.dsf-chat-item:hover {
+    background: var(--dsw-specific-sidebar-nav-item-hover, #2c2c2e);
+}
+
+/* Активный чат (выбранный) */
+.dsf-chat-item.dsf-active {
+    background: var(--dsw-alias-bg-layer-2, #353638);
+}
+
+.dsf-chat-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-right: 32px;
+}
+
+/* Кнопка троеточия для чата */
+.dsf-chat-item .dsf-btn-more {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0;
+    transition: opacity 0.15s;
+    width: 28px;
+    height: 28px;
+    z-index: 2;
+}
+
+.dsf-chat-item:hover .dsf-btn-more {
+    opacity: 1;
+}
+
+/* ---------- Разделитель ---------- */
+.dsf-pinned-divider {
+    height: 8px;
+}
+
+/* ---------- Список корневых чатов (Pinned) ---------- */
+.dsf-pinned-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+/* ---------- Контекстное меню ---------- */
+.dsf-context-menu {
+    background: var(--dsw-specific-menu, #2c2c2e);
+    border-radius: 8px;
+    box-shadow: 0 0 1px rgba(0, 0, 0, 0.2), 0 12px 32px rgba(0, 0, 0, 0.08);
+    padding: 4px;
+    z-index: 10000;
+    min-width: 160px;
+}
+
+.dsf-context-item {
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--dsw-alias-label-primary, #f8faff);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.dsf-context-item:hover {
+    background: var(--dsw-alias-interactive-bg-hover, rgba(255, 255, 255, 0.08));
+}
+
+/* ---------- Палитра выбора папки (Move to folder) ---------- */
+.dsf-folder-picker {
+    background: var(--dsw-specific-menu, #2c2c2e);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 0 1px rgba(0, 0, 0, 0.2), 0 12px 32px rgba(0, 0, 0, 0.08);
+    z-index: 10000;
+    max-width: 320px;
+    min-width: 200px;
+}
+
+.dsf-picker-title {
+    color: var(--dsw-alias-label-primary, #f8faff);
+    font-weight: 500;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.dsf-picker-list {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.dsf-picker-item {
+    padding: 6px 8px;
+    cursor: pointer;
+    border-radius: 6px;
+    color: var(--dsw-alias-label-primary, #f8faff);
+    font-size: 13px;
+}
+
+.dsf-picker-item:hover {
+    background: var(--dsw-alias-interactive-bg-hover, rgba(255, 255, 255, 0.08));
+}
+
+/* ---------- Модальное окно создания/переименования ---------- */
+.dsf-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9998;
+}
+
+.dsf-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+    width: 320px;
+    padding: 20px;
+    /* Фон модалки как у «поиска» и окна нового чата */
+    background: var(--dsw-specific-menu, #2c2c2e);
+    border-radius: 16px;
+    box-shadow: 0 0 1px rgba(0, 0, 0, 0.2), 0 12px 32px rgba(0, 0, 0, 0.08);
+    color: var(--dsw-alias-label-primary, #f8faff);
+    font-family: inherit;
+}
+
+/* Поле ввода */
+.dsf-modal .ds-input {
+    border-radius: 28px;
+    background: var(--dsw-specific-login-input, #1b1b1c);
+    border: 1px solid var(--dsw-alias-border-l2, rgba(255, 255, 255, 0.12));
+    box-shadow: none;
+    padding: 0 20px 0 16px;
+    height: 48px;
+    font-size: 14px;
+    line-height: 25px;
+    color: var(--dsw-alias-label-primary, #f9fafb);
+    caret-color: var(--dsw-alias-brand-primary, #4d6bfe);
+    box-sizing: border-box;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    transition: border-color 0.2s, background-color 0.2s;
+    margin-bottom: 16px;
+}
+
+/* При фокусе — ободок синий, фон чуть светлее */
+.dsf-modal .ds-input:focus-within {
+    border-color: var(--dsw-alias-brand-primary, #4d6bfe);
+    background: var(--dsw-alias-bg-layer-2, #2c2c2e);
+}
+
+.dsf-modal .ds-input__input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: inherit;
+    font: inherit;
+    width: 100%;
+    padding: 0;
+}
+
+.dsf-modal .ds-input__input::placeholder {
+    color: var(--dsw-alias-label-caption, #81858c);
+}
+
+/* Кнопки в модалке */
+.dsf-modal .dsf-btn-cancel {
+    padding: 6px 12px;
+    border: none;
+    background: transparent;
+    color: var(--dsw-alias-label-secondary, #cfd3d6);
+    cursor: pointer;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.dsf-modal .dsf-btn-cancel:hover {
+    background: var(--dsw-alias-interactive-bg-hover, rgba(255, 255, 255, 0.08));
+}
+
+.dsf-modal .dsf-btn-create {
+    padding: 6px 12px;
+    border: none;
+    /* Кнопка "Создать" — как "Отправить" */
+    background: var(--dsw-alias-brand-primary, #5686fe);
+    color: #fff;
+    cursor: pointer;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.dsf-modal .dsf-btn-create:hover {
+    /* Ховер — как у ссылок при наведении */
+    background: var(--dsw-alias-button-primary-hover, #4970fe);
+}
